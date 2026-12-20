@@ -217,6 +217,18 @@ td.num,th.num{text-align:right}
 #docTable td:nth-child(4){min-width:240px}
 #docTable td:nth-child(5),#docTable td:nth-child(8){white-space:nowrap}
 
+.agentbar{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font-size:13px;border-radius:var(--radius-m);
+  padding:10px 14px;margin:16px 0 0;border:1px solid var(--rule);background:var(--sheet);color:var(--muted)}
+.agentbar b{color:var(--ink-2);font-weight:600}
+.agentbar::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green);align-self:center}
+.agentbar.bad{background:var(--red-soft);border-color:#F5C2BE;color:#7F1D1D}
+.agentbar.bad b{color:var(--red)} .agentbar.bad::before{background:var(--red)}
+.agentbar:empty{display:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.checks{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:4px}
+.checks label{display:flex;gap:7px;align-items:center;margin:0;font-weight:400;color:var(--ink)}
+.hint{font-size:12px;color:var(--muted);margin-top:4px}
+.headrow{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
 .form{max-width:600px;background:var(--sheet);border:1px solid var(--rule);border-radius:var(--radius-l);padding:24px;box-shadow:var(--shadow)}
 .form label:first-child{margin-top:0}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0));transform:translateX(-50%);background:var(--navy);color:#fff;
@@ -235,6 +247,7 @@ td.num,th.num{text-align:right}
   .due{text-align:left}
   .ref{display:none}
   .toolbar{margin-left:0}
+  .grid2{grid-template-columns:1fr}
   .filters input[type=search]{width:100%;min-width:0}
 }
 @media (prefers-reduced-motion:no-preference){
@@ -292,6 +305,7 @@ td.num,th.num{text-align:right}
     <button data-view="clients"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><span class="lbl">Clients</span></button>
     <button data-view="documents"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg><span class="lbl">Documents</span></button>
     <button data-view="archive"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></svg><span class="lbl">Filed returns</span></button>
+    <button data-view="team" id="nav-team"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg><span class="lbl">Team</span></button>
     <button data-view="scorecard" id="nav-scorecard"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg><span class="lbl">Scorecard</span></button>
     <div class="me"><span class="avatar" id="meAvatar">—</span><div class="who"><strong id="meName">—</strong><span id="meRole"></span><br><button class="linkbtn" id="signoutBtn">Sign out</button></div></div>
   </nav>
@@ -301,6 +315,7 @@ td.num,th.num{text-align:right}
     <section id="v-queue">
       <p class="today" id="todayLine">Loading your queue…</p>
       <p class="sub" id="todaySub" style="margin-bottom:0"></p>
+      <div class="agentbar" id="agentBar"></div>
       <div class="stats">
         <div class="stat blue"><div class="k"><i></i>Open</div><div class="v" id="s-open">–</div></div>
         <div class="stat red"><div class="k"><i></i>Overdue</div><div class="v" id="s-overdue">–</div></div>
@@ -330,8 +345,8 @@ td.num,th.num{text-align:right}
     </section>
 
     <section id="v-clients" class="hidden">
-      <p class="today">Clients</p>
-      <p class="sub" id="clientsSub"></p>
+      <div class="headrow"><div><p class="today">Clients</p>
+      <p class="sub" id="clientsSub"></p></div><button class="btn" id="cAdd" type="button">+ Add client</button></div>
       <div id="clientWarn"></div>
       <div class="filters"><input type="search" id="cSearch" placeholder="Search name, PAN or GSTIN"></div>
       <div class="scroll"><table id="clientTable"></table></div>
@@ -360,6 +375,13 @@ td.num,th.num{text-align:right}
       </div>
       <p class="sub" id="gPullMsg" style="margin-top:-4px"></p>
       <div class="scroll"><table id="docTable"></table></div>
+    </section>
+
+    <section id="v-team" class="hidden">
+      <div class="headrow"><div><p class="today">Team</p>
+      <p class="sub">Add a person here first. They then open Work Desk, enter the same email and press Create account.</p></div>
+      <button class="btn" id="tAdd" type="button">+ Add person</button></div>
+      <div class="scroll"><table id="teamTable"></table></div>
     </section>
 
     <section id="v-scorecard" class="hidden">
@@ -446,7 +468,7 @@ async function boot(){
   $('#meAvatar').textContent = (ME.name||'?').split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
   $('#meRole').textContent = ME.role === 'partner' ? 'Partner' : ME.role === 'manager' ? 'Manager' : 'Staff';
   $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
-  if(!isPartner()){ $('#nav-scorecard').classList.add('hidden'); }
+  if(!isPartner()){ ['#nav-scorecard','#nav-team','#cAdd'].forEach(x=>$(x).classList.add('hidden')); }
   else { $('#fMgr').classList.remove('hidden'); }
   await loadAll();
 }
@@ -483,7 +505,7 @@ async function loadAll(){
   if(t.error){ toast('Could not load tickets: '+t.error.message); return; }
   TICKETS=t.data||[]; CLIENTS=c.data||[]; STAFF=s.data||[];
   fillFilters(); renderQueue(); renderUnassigned(); renderCounts();
-  loadDue();
+  loadDue(); loadAgent();
 }
 function fillFilters(){
   const st=$('#fStage'); if(st.options.length===1) STAGES.filter(x=>!['filed','closed'].includes(x)).forEach(x=>st.add(new Option(STAGE_LABEL[x],x)));
@@ -747,7 +769,7 @@ function renderClients(){
   $('#clientWarn').innerHTML = unlinkedHTML();
   $('#clientTable').innerHTML = `<tr><th>Client</th><th>PAN / GSTIN</th><th>Manager</th><th>FinCom</th><th>Contacts</th><th>Services</th></tr>` +
     (list.length ? list.map(c=>{ const m=STAFF.find(s=>s.id===c.manager_id), b=STAFF.find(s=>s.id===c.backup_manager_id);
-      return `<tr><td><strong>${esc(c.name)}</strong>${c.partner_only?' <span class="pill" style="color:var(--red)">Partner only</span>':''}<br>
+      return `<tr><td><strong>${esc(c.name)}</strong>${isPartner()?` <button class="linkbtn" data-edit-client="${esc(c.id)}" style="font-size:12px;margin-left:6px">Edit</button>`:''}${c.partner_only?' <span class="pill" style="color:var(--red)">Partner only</span>':''}<br>
           <span style="color:var(--muted);font-size:12px">${esc(c.entity_type)}${c.tally_company_name?', Tally: '+esc(c.tally_company_name):''}</span></td>
         <td>${esc(c.pan||'—')}<br><span style="color:var(--muted)">${esc(c.gstin||'')}</span></td>
         <td>${esc(m?.name||'—')}${b?'<br><span style="color:var(--muted);font-size:12px">Backup: '+esc(b.name)+'</span>':''}</td>
@@ -756,6 +778,7 @@ function renderClients(){
         <td>${(c.services||[]).map(s=>`<span class="pill">${esc(s)}</span>`).join('')}</td></tr>`; }).join('')
      : '<tr><td colspan="6" class="empty">No client matches that search.</td></tr>');
   wireTdsLinks($('#clientTable'));
+  $('#clientTable').querySelectorAll('[data-edit-client]').forEach(b=>b.onclick=()=>clientForm(CLIENTS.find(c=>c.id===b.dataset.editClient)));
 }
 $('#cSearch').addEventListener('input', renderClients);
 
@@ -1120,6 +1143,159 @@ async function pullDocuments(){
 }
 $('#gPull').onclick = pullDocuments;
 
+
+/* ---------- mail checker status (partners) ---------- */
+async function loadAgent(){
+  const el=$('#agentBar');
+  if(!isPartner()){ el.innerHTML=''; return; }
+  const { data, error } = await sb.from('agent_runs').select('started_at,finished_at,note')
+    .eq('agent_name','collector').order('started_at',{ascending:false}).limit(1);
+  if(error){ el.innerHTML=''; return; }
+  const r = data && data[0];
+  if(!r){ el.className='agentbar bad'; el.innerHTML='<b>The mail checker has never run.</b>'; return; }
+  const at = r.finished_at || r.started_at, hrs = (Date.now()-new Date(at))/36e5;
+  // It runs hourly 7:30 am to 9:30 pm IST, Monday to Saturday, so only a gap inside those hours is a fault.
+  const ist = new Date(Date.now()+330*60000), h = ist.getUTCHours(), sun = ist.getUTCDay()===0;
+  const bad = !r.finished_at ? hrs>1 : (hrs>2 && !sun && h>=9 && h<22) || hrs>40;
+  el.className = 'agentbar'+(bad?' bad':'');
+  el.innerHTML = `<b>${bad ? 'Mail checker has not run since '+fmtDT(at) : 'Mail last checked '+ago(at)}</b><span>${esc(r.note||'')}</span>`;
+}
+
+/* ---------- add / edit client (partners) ---------- */
+const ENTITY = {company:'Company',llp:'LLP',firm:'Partnership firm',proprietor:'Proprietor',individual:'Individual',huf:'HUF',trust:'Trust',other:'Other'};
+const SERVICES = ['gst','itr','tds','roc','audit','books','mis','certificate'];
+const EMAIL_RX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PAN_RX = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
+const GSTIN_RX = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][0-9A-Z]Z[0-9A-Z]$/;
+const splitList = v => [...new Set(String(v||'').split(/[\s,;]+/).map(x=>x.trim()).filter(Boolean))];
+
+/** Returns an error message, or '' when the client record is fine to save. */
+function checkClient(c, others){
+  if(!c.name) return 'Enter the client name.';
+  if(c.pan && !PAN_RX.test(c.pan)) return 'PAN should look like ABCDE1234F.';
+  if(c.gstin && !GSTIN_RX.test(c.gstin)) return 'GSTIN should be 15 characters, like 09ABCDE1234F1Z5.';
+  if(c.pan && c.gstin && c.gstin.slice(2,12)!==c.pan) return 'The GSTIN does not contain this PAN. Check both.';
+  const bad = c.emails.find(e=>!EMAIL_RX.test(e)); if(bad) return `"${bad}" is not a valid email address.`;
+  // The mail checker matches a sender to one client, so an address can belong to only one.
+  for(const o of others){ const dup=c.emails.find(e=>(o.emails||[]).map(x=>x.toLowerCase()).includes(e));
+    if(dup) return `${dup} is already listed for ${o.name}. One email can belong to one client only.`; }
+  return '';
+}
+
+function clientForm(c){
+  const isNew = !c; c = c || {entity_type:'company',emails:[],whatsapp_numbers:[],services:[],active:true};
+  const opt = (v,l,cur)=>`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(l)}</option>`;
+  const people = '<option value="">None</option>'+STAFF.map(s=>opt(s.id,s.name,c.manager_id)).join('');
+  $('#dPanel').innerHTML = `
+    <button class="btn ghost close" id="dClose">Close</button>
+    <h2 id="dTitle">${isNew?'Add client':'Edit '+esc(c.name)}</h2>
+    <p class="sub">Mail is picked up only from the email addresses listed here.</p>
+    <div class="box">
+      <label for="kName">Client name</label><input type="text" id="kName" value="${esc(c.name||'')}">
+      <div class="grid2">
+        <div><label for="kType">Type</label><select id="kType">${Object.entries(ENTITY).map(([k,v])=>opt(k,v,c.entity_type)).join('')}</select></div>
+        <div><label for="kPan">PAN</label><input type="text" id="kPan" value="${esc(c.pan||'')}" maxlength="10" style="text-transform:uppercase"></div>
+        <div><label for="kGst">GSTIN</label><input type="text" id="kGst" value="${esc(c.gstin||'')}" maxlength="15" style="text-transform:uppercase"></div>
+        <div><label for="kTally">Tally company name</label><input type="text" id="kTally" value="${esc(c.tally_company_name||'')}"></div>
+      </div>
+      <label for="kEmails">Email addresses the client writes from</label>
+      <textarea id="kEmails" style="min-height:70px" placeholder="accounts@client.com&#10;owner@gmail.com">${esc((c.emails||[]).join('\n'))}</textarea>
+      <div class="hint">One per line. Add every address they use, including personal Gmail.</div>
+      <label for="kWa">WhatsApp numbers</label><input type="text" id="kWa" value="${esc((c.whatsapp_numbers||[]).join(', '))}" placeholder="98110 00000, 98990 00000">
+      <div class="grid2">
+        <div><label for="kMgr">Manager</label><select id="kMgr">${people}</select></div>
+        <div><label for="kBak">Backup manager</label><select id="kBak">${people.replace(/ selected/g,'').replace(`value="${c.backup_manager_id}"`,`value="${c.backup_manager_id}" selected`)}</select></div>
+      </div>
+      <label>Services</label>
+      <div class="checks">${SERVICES.map(sv=>`<label><input type="checkbox" value="${sv}" ${(c.services||[]).includes(sv)?'checked':''}>${sv.toUpperCase()}</label>`).join('')}</div>
+      <label>Settings</label>
+      <div class="checks">
+        <label><input type="checkbox" id="kPartner" ${c.partner_only?'checked':''}>Partners only</label>
+        <label><input type="checkbox" id="kActive" ${c.active!==false?'checked':''}>Active</label>
+      </div>
+      <div class="hint">Untick Active to stop picking up this client's mail. Nothing is deleted.</div>
+      <div class="row" style="margin-top:18px"><button class="btn" id="kSave">${isNew?'Add client':'Save changes'}</button></div>
+      <div id="kMsg" class="msg"></div>
+    </div>`;
+  $('#drawer').classList.remove('hidden'); $('#dClose').onclick = closeDrawer; $('#kName').focus();
+  $('#kSave').onclick = async ()=>{
+    const row = { name:$('#kName').value.trim(), entity_type:$('#kType').value,
+      pan:$('#kPan').value.trim().toUpperCase()||null, gstin:$('#kGst').value.trim().toUpperCase()||null,
+      tally_company_name:$('#kTally').value.trim()||null,
+      emails: splitList($('#kEmails').value).map(e=>e.toLowerCase()),
+      whatsapp_numbers: String($('#kWa').value).split(',').map(x=>x.replace(/[^\d+]/g,'')).filter(Boolean),
+      manager_id:$('#kMgr').value||null, backup_manager_id:$('#kBak').value||null,
+      // keep any older service tags (e.g. gstr1) that have no tick box here
+      services:[...(c.services||[]).filter(x=>!SERVICES.includes(x)), ...[...$('#dPanel').querySelectorAll('.checks input[value]:checked')].map(x=>x.value)],
+      partner_only:$('#kPartner').checked, active:$('#kActive').checked };
+    const m=$('#kMsg');
+    const { data:all } = await sb.from('clients').select('id,name,emails').eq('active',true);
+    const err = checkClient(row, (all||[]).filter(o=>o.id!==c.id));
+    if(err){ m.className='msg err'; m.textContent=err; return; }
+    $('#kSave').disabled=true;
+    const { error } = isNew ? await sb.from('clients').insert(row) : await sb.from('clients').update(row).eq('id',c.id);
+    $('#kSave').disabled=false;
+    if(error){ m.className='msg err'; m.textContent=error.message; return; }
+    toast(isNew?'Client added':'Client saved'); closeDrawer();
+    await loadAll(); await loadTdsStatus(); renderClients();
+  };
+}
+$('#cAdd').onclick = ()=>clientForm(null);
+
+/* ---------- team (partners) ---------- */
+let TEAM = [];
+async function loadTeam(){
+  const { data, error } = await sb.from('staff').select('*').order('active',{ascending:false}).order('name');
+  if(error){ toast('Could not load team: '+error.message); return; }
+  TEAM = data||[];
+  const ROLE={partner:'Partner',manager:'Manager',staff:'Staff'};
+  $('#teamTable').innerHTML = `<thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Can sign in</th><th>Clients</th><th></th></tr></thead><tbody>` +
+    TEAM.map(p=>`<tr${p.active?'':' style="opacity:.55"'}><td><strong>${esc(p.name)}</strong>${p.active?'':' <span class="pill">inactive</span>'}<br><span style="color:var(--muted);font-size:12px">${esc(p.whatsapp||'')}</span></td>
+      <td>${esc(p.email||'—')}</td><td>${ROLE[p.role]||esc(p.role)}</td>
+      <td>${p.user_id?'<span class="pill yes">Yes</span>':p.email?'<span class="pill no">Not yet signed up</span>':'<span class="pill no">No email</span>'}</td>
+      <td class="num">${CLIENTS.filter(c=>c.manager_id===p.id).length}</td>
+      <td><button class="btn ghost" style="padding:5px 10px" data-edit-staff="${esc(p.id)}">Edit</button></td></tr>`).join('') + '</tbody>';
+  $('#teamTable').querySelectorAll('[data-edit-staff]').forEach(b=>b.onclick=()=>staffForm(TEAM.find(p=>p.id===b.dataset.editStaff)));
+}
+
+function staffForm(p){
+  const isNew=!p; p=p||{role:'manager',active:true};
+  const self = p.id && ME && p.id===ME.id;
+  $('#dPanel').innerHTML = `
+    <button class="btn ghost close" id="dClose">Close</button>
+    <h2 id="dTitle">${isNew?'Add person':'Edit '+esc(p.name)}</h2>
+    <p class="sub">Managers and staff see only the clients assigned to them. Partners see everything.</p>
+    <div class="box">
+      <label for="sName">Name</label><input type="text" id="sName" value="${esc(p.name||'')}">
+      <label for="sEmail">Work email</label><input type="email" id="sEmail" value="${esc(p.email||'')}" ${p.user_id?'disabled':''}>
+      ${p.user_id?'<div class="hint">Already signed in with this email, so it cannot be changed here.</div>':'<div class="hint">They must create their account with exactly this email.</div>'}
+      <div class="grid2">
+        <div><label for="sRole">Role</label><select id="sRole" ${self?'disabled':''}>${['manager','staff','partner'].map(r=>`<option value="${r}" ${r===p.role?'selected':''}>${r[0].toUpperCase()+r.slice(1)}</option>`).join('')}</select></div>
+        <div><label for="sWa">WhatsApp</label><input type="text" id="sWa" value="${esc(p.whatsapp||'')}"></div>
+      </div>
+      <div class="checks" style="margin-top:14px"><label><input type="checkbox" id="sActive" ${p.active?'checked':''} ${self?'disabled':''}>Active (can sign in and gets work)</label></div>
+      <div class="row" style="margin-top:18px"><button class="btn" id="sSave">${isNew?'Add person':'Save changes'}</button></div>
+      <div id="sMsg" class="msg"></div>
+    </div>`;
+  $('#drawer').classList.remove('hidden'); $('#dClose').onclick = closeDrawer; $('#sName').focus();
+  $('#sSave').onclick = async ()=>{
+    const m=$('#sMsg'), row={ name:$('#sName').value.trim(), whatsapp:$('#sWa').value.trim()||null };
+    if(!self){ row.role=$('#sRole').value; row.active=$('#sActive').checked; }
+    if(!p.user_id) row.email=$('#sEmail').value.trim().toLowerCase()||null;
+    if(!row.name){ m.className='msg err'; m.textContent='Enter the name.'; return; }
+    if(!p.user_id && (!row.email || !EMAIL_RX.test(row.email))){ m.className='msg err'; m.textContent='Enter a valid work email.'; return; }
+    if(row.email && TEAM.some(o=>o.id!==p.id && (o.email||'').toLowerCase()===row.email)){ m.className='msg err'; m.textContent='Someone on the team already has this email.'; return; }
+    if(row.role==='partner' && p.role!=='partner' && !confirm('Partners can see every client and change anything. Make '+row.name+' a partner?')) return;
+    $('#sSave').disabled=true;
+    const { error } = isNew ? await sb.from('staff').insert(row) : await sb.from('staff').update(row).eq('id',p.id);
+    $('#sSave').disabled=false;
+    if(error){ m.className='msg err'; m.textContent=error.message; return; }
+    toast(isNew?'Added. Ask them to create their account with '+row.email:'Saved'); closeDrawer();
+    await loadAll(); loadTeam();
+  };
+}
+$('#tAdd').onclick = ()=>staffForm(null);
+
 /* ---------- navigation ---------- */
 document.querySelectorAll('nav button[data-view]').forEach(b=>b.addEventListener('click',()=>{
   document.querySelectorAll('nav button[data-view]').forEach(x=>x.removeAttribute('aria-current'));
@@ -1130,6 +1306,7 @@ document.querySelectorAll('nav button[data-view]').forEach(b=>b.addEventListener
   if(v==='archive') loadArchive();
   if(v==='documents') loadDocs();
   if(v==='scorecard') loadScore();
+  if(v==='team') loadTeam();
   if(v==='due') loadDue();
 }));
 
