@@ -5,182 +5,241 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Work Desk · Garg Shekhar &amp; Company</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
 :root{
-  --ink:#1B2A4A;        /* firm navy */
-  --ink-2:#2E4170;
-  --paper:#F7F8FA;
-  --sheet:#FFFFFF;
-  --rule:#E3E6EC;
-  --muted:#5B6475;
-  --red:#B3261E;        /* overdue, urgent */
-  --amber:#B86E00;      /* waiting on someone */
-  --green:#1E7B4F;      /* done */
-  --blue:#2F5DD0;       /* draft ready */
-  --radius-s:4px; --radius-m:8px;
-  --font:'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
-  --serif:'IBM Plex Serif', Georgia, serif;
+  --navy:#0F1E3D; --navy-2:#1A2C52; --navy-3:#2A3E68;
+  --ink:#111827; --ink-2:#374151; --muted:#6B7280; --faint:#9CA3AF;
+  --paper:#F4F6FA; --sheet:#FFFFFF; --rule:#E5E7EB; --rule-2:#F0F2F5;
+  --brand:#2563EB; --brand-soft:#EFF4FF;
+  --red:#C2261D; --red-soft:#FEF2F2;
+  --amber:#B45309; --amber-soft:#FFF7EB;
+  --green:#15803D; --green-soft:#ECFDF3;
+  --blue:#2563EB; --blue-soft:#EFF4FF;
+  --radius-s:6px; --radius-m:10px; --radius-l:14px;
+  --shadow:0 1px 2px rgba(16,24,40,.05);
+  --shadow-2:0 1px 3px rgba(16,24,40,.08),0 1px 2px rgba(16,24,40,.04);
+  --font:'Inter', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
 }
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{font-family:var(--font);background:var(--paper);color:var(--ink);font-size:14px;line-height:1.45;
-  font-variant-numeric:tabular-nums;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}
+body{font-family:var(--font);background:var(--paper);color:var(--ink);font-size:14px;line-height:1.5;
+  font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;
+  padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 .hidden{display:none!important}
 
-/* ---------- login ---------- */
-#login{min-height:100%;display:grid;place-items:center;padding:24px}
-.login-box{width:100%;max-width:380px;background:var(--sheet);border:1px solid var(--rule);border-top:6px solid var(--ink);
-  border-radius:var(--radius-m);padding:28px}
-.login-box h1{font-family:var(--serif);font-size:24px;margin:0 0 4px}
-.login-box p{color:var(--muted);margin:0 0 20px}
-label{display:block;font-weight:500;margin:12px 0 4px}
-input[type=text],input[type=email],input[type=password],input[type=date],select,textarea{
-  width:100%;padding:9px 10px;border:1px solid var(--rule);border-radius:var(--radius-s);background:#fff}
-textarea{resize:vertical;min-height:120px;line-height:1.5}
-.btn{border:1px solid var(--ink);background:var(--ink);color:#fff;padding:9px 14px;border-radius:var(--radius-s);font-weight:600}
-.btn.ghost{background:#fff;color:var(--ink)}
-.btn.warn{background:#fff;color:var(--red);border-color:var(--red)}
+/* ---------- form controls ---------- */
+label{display:block;font-weight:500;font-size:13px;color:var(--ink-2);margin:14px 0 6px}
+input[type=text],input[type=email],input[type=password],input[type=date],input[type=search],select,textarea{
+  width:100%;padding:9px 12px;border:1px solid #D1D5DB;border-radius:var(--radius-s);background:#fff;
+  box-shadow:var(--shadow);transition:border-color .12s,box-shadow .12s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+select{appearance:none;padding-right:32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center}
+textarea{resize:vertical;min-height:120px;line-height:1.55}
+input[type=checkbox]{width:16px;height:16px;accent-color:var(--brand);margin:0}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--brand);background:var(--brand);color:#fff;
+  padding:8px 14px;border-radius:var(--radius-s);font-weight:600;font-size:13px;box-shadow:var(--shadow);
+  text-decoration:none;transition:background .12s,border-color .12s}
+.btn:hover{background:#1D4ED8;border-color:#1D4ED8}
+.btn.ghost{background:#fff;color:var(--ink-2);border-color:#D1D5DB}
+.btn.ghost:hover{background:var(--paper)}
+.btn.warn{background:#fff;color:var(--red);border-color:#F5B5B0}
+.btn.warn:hover{background:var(--red-soft)}
 .btn:disabled{opacity:.5;cursor:default}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .msg{margin-top:12px;font-size:13px}
 .msg.err{color:var(--red)} .msg.ok{color:var(--green)}
-.linkbtn{background:none;border:none;color:var(--blue);padding:0;text-decoration:underline}
+.linkbtn{background:none;border:none;color:var(--brand);padding:0;font-weight:500}
+.linkbtn:hover{text-decoration:underline}
+
+/* ---------- login ---------- */
+#login{min-height:100%;display:grid;grid-template-columns:1.05fr 1fr}
+.login-art{background:var(--navy);color:#fff;padding:48px;display:flex;flex-direction:column;justify-content:space-between;
+  background-image:radial-gradient(circle at 85% 15%,rgba(37,99,235,.35),transparent 45%),radial-gradient(circle at 10% 90%,rgba(37,99,235,.18),transparent 40%)}
+.login-art .logo{display:flex;align-items:center;gap:12px;font-weight:600;font-size:15px}
+.login-art h2{font-size:34px;line-height:1.2;font-weight:700;letter-spacing:-.02em;margin:0 0 14px;max-width:440px}
+.login-art p{color:#B8C3DB;max-width:420px;margin:0;font-size:15px}
+.login-art ul{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:12px;color:#DCE3F2}
+.login-art li{display:flex;gap:10px;align-items:center}
+.login-art li svg{flex:0 0 auto;color:#7FA6FF}
+.login-art .foot{color:#7D8AA8;font-size:12px}
+.login-side{display:grid;place-items:center;padding:32px;background:#fff}
+.login-box{width:100%;max-width:380px}
+.login-box h1{font-size:26px;font-weight:700;letter-spacing:-.02em;margin:0 0 6px}
+.login-box p{color:var(--muted);margin:0 0 24px}
+.login-box .btn{justify-content:center;padding:10px 16px}
+.mark{width:36px;height:36px;border-radius:9px;background:var(--brand);display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;letter-spacing:-.02em}
 
 /* ---------- shell ---------- */
-#app{display:grid;grid-template-columns:220px 1fr;height:100%}
-nav{background:var(--ink);color:#fff;display:flex;flex-direction:column;padding:18px 12px}
-.brand{font-family:var(--serif);font-size:18px;padding:0 8px 2px}
-.brand-sub{font-size:12px;color:#AEB8D0;padding:0 8px 18px}
-nav button{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;background:none;border:none;
-  color:#DCE2F0;padding:9px 10px;border-radius:var(--radius-s);font-weight:500}
-nav button:hover{background:var(--ink-2)}
-nav button[aria-current=true]{background:#fff;color:var(--ink)}
-nav .count{font-size:12px;background:rgba(255,255,255,.14);padding:1px 7px;border-radius:10px}
-nav button[aria-current=true] .count{background:var(--paper)}
-.me{margin-top:auto;border-top:1px solid var(--ink-2);padding:12px 8px 0;font-size:13px;color:#AEB8D0}
-.me strong{color:#fff;display:block}
-.me .linkbtn{color:#DCE2F0}
+#app{display:grid;grid-template-columns:248px 1fr;height:100%}
+nav{background:var(--navy);color:#fff;display:flex;flex-direction:column;padding:20px 14px;gap:2px;overflow-y:auto}
+.brandrow{display:flex;align-items:center;gap:11px;padding:2px 8px 22px}
+.brand{font-weight:700;font-size:15px;letter-spacing:-.01em;line-height:1.2}
+.brand-sub{font-size:12px;color:#8E9BB8;line-height:1.3}
+.navlabel{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#6F7EA0;padding:14px 10px 6px}
+nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:none;
+  color:#C9D2E6;padding:8px 10px;border-radius:8px;font-weight:500;font-size:14px;transition:background .12s,color .12s}
+nav button svg{flex:0 0 auto;opacity:.75}
+nav button .lbl{flex:1}
+nav button:hover{background:var(--navy-2);color:#fff}
+nav button[aria-current=true]{background:var(--navy-3);color:#fff}
+nav button[aria-current=true] svg{opacity:1}
+nav .count{font-size:11px;font-weight:600;background:rgba(255,255,255,.1);color:#DCE3F2;padding:1px 8px;border-radius:999px;min-width:22px;text-align:center}
+nav .count:empty,nav .count[data-zero]{opacity:.5}
+.me{margin-top:auto;display:flex;align-items:center;gap:10px;border-top:1px solid var(--navy-2);padding:14px 6px 0}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--navy-3);display:grid;place-items:center;font-weight:600;font-size:13px;color:#fff;flex:0 0 auto}
+.me .who{flex:1;min-width:0;font-size:13px;color:#8E9BB8;line-height:1.3}
+.me strong{color:#fff;display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me .linkbtn{color:#8E9BB8;font-size:12px}
+.me .linkbtn:hover{color:#fff}
 
-main{overflow:auto;padding:22px 26px 40px}
-.today{font-size:20px;font-weight:600;margin:0 0 4px;max-width:70ch}
+main{overflow:auto;padding:28px 36px 48px}
+main > section{max-width:1280px;margin:0 auto}
+.today{font-size:22px;font-weight:700;letter-spacing:-.02em;margin:0 0 4px;max-width:80ch}
 .today .n-red{color:var(--red)} .today .n-amber{color:var(--amber)}
-.sub{color:var(--muted);margin:0 0 18px}
-.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.filters select,.filters input{width:auto;min-width:140px}
-.filters input{min-width:200px}
+.sub{color:var(--muted);margin:0 0 20px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.filters select,.filters input[type=search]{width:auto;min-width:150px}
+.filters input[type=search]{min-width:240px;padding-left:34px;
+  background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 11px center}
+.filters label.row{font-size:13px;color:var(--ink-2)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+
+/* ---------- stat cards ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0 22px}
+.stat{background:var(--sheet);border:1px solid var(--rule);border-radius:var(--radius-l);padding:16px 18px;box-shadow:var(--shadow)}
+.stat .k{font-size:12px;font-weight:500;color:var(--muted);display:flex;align-items:center;gap:7px}
+.stat .k i{width:8px;height:8px;border-radius:50%;background:var(--faint)}
+.stat .v{font-size:28px;font-weight:700;letter-spacing:-.02em;margin-top:6px}
+.stat.red .k i{background:var(--red)} .stat.red .v{color:var(--red)}
+.stat.amber .k i{background:var(--amber)} .stat.amber .v{color:var(--amber)}
+.stat.green .k i{background:var(--green)}
+.stat.blue .k i{background:var(--brand)}
 
 /* ---------- ticket list ---------- */
-.list{background:var(--sheet);border:1px solid var(--rule);border-radius:var(--radius-m);overflow:hidden}
-.t{display:grid;grid-template-columns:64px 1fr 170px 110px;gap:14px;align-items:center;padding:12px 16px;
-  border-bottom:1px solid var(--rule);cursor:pointer;border-left:4px solid transparent}
+.list{background:var(--sheet);border:1px solid var(--rule);border-radius:var(--radius-l);overflow:hidden;box-shadow:var(--shadow)}
+.t{display:grid;grid-template-columns:70px 1fr 180px 120px;gap:18px;align-items:center;padding:14px 20px;
+  border-bottom:1px solid var(--rule-2);cursor:pointer;position:relative;transition:background .1s}
 .t:last-child{border-bottom:none}
-.t:hover{background:#F2F4F8}
-.t.urgent{border-left-color:var(--red)}
-.ref{color:var(--muted);font-size:13px}
-.t .client{font-weight:600}
-.t .subj{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.flags{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
-.flag{font-size:12px;padding:1px 7px;border-radius:10px;border:1px solid currentColor}
-.flag.red{color:var(--red)} .flag.amber{color:var(--amber)} .flag.blue{color:var(--blue)} .flag.green{color:var(--green)} .flag.grey{color:var(--muted)}
-.due{font-size:13px;text-align:right}
+.t:hover{background:#F8FAFD}
+.t.urgent::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--red)}
+.ref{color:var(--faint);font-size:12px;font-weight:500}
+.t .client{font-weight:600;color:var(--ink)}
+.t .subj{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.flag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--paper);color:var(--muted)}
+.flag.red{color:var(--red);background:var(--red-soft)} .flag.amber{color:var(--amber);background:var(--amber-soft)}
+.flag.blue{color:var(--blue);background:var(--blue-soft)} .flag.green{color:var(--green);background:var(--green-soft)}
+.flag.grey{color:var(--ink-2);background:var(--rule-2)}
+.due{font-size:13px;text-align:right;color:var(--ink-2)}
 .due.late{color:var(--red);font-weight:600}
-.empty{padding:36px;text-align:center;color:var(--muted)}
+.empty{padding:44px 24px;text-align:center;color:var(--muted)}
 
-/* the stage rail: the one memorable element */
+/* the stage rail */
 .rail{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
-.rail i{height:6px;border-radius:2px;background:var(--rule)}
-.rail i.on{background:var(--ink)}
-.rail i.now{background:var(--blue)}
+.rail i{height:5px;border-radius:3px;background:var(--rule)}
+.rail i.on{background:#93B4F5}
+.rail i.now{background:var(--brand)}
 .rail.done i.on,.rail.done i.now{background:var(--green)}
-.rail-label{font-size:12px;color:var(--muted);margin-top:4px}
+.rail-label{font-size:12px;color:var(--muted);margin-top:5px;font-weight:500}
 
 /* ---------- drawer ---------- */
-#drawer{position:fixed;inset:0;background:rgba(27,42,74,.35);display:flex;justify-content:flex-end;z-index:20}
-.panel{width:min(620px,100%);height:100%;background:var(--sheet);overflow:auto;padding:22px 24px 40px;
-  padding-top:calc(22px + env(safe-area-inset-top,0))}
-.panel h2{font-family:var(--serif);font-size:21px;margin:4px 0 2px}
+#drawer{position:fixed;inset:0;background:rgba(15,30,61,.4);backdrop-filter:blur(2px);display:flex;justify-content:flex-end;z-index:20}
+.panel{width:min(640px,100%);height:100%;background:var(--paper);overflow:auto;padding:24px 28px 44px;
+  padding-top:calc(24px + env(safe-area-inset-top,0));box-shadow:-8px 0 30px rgba(15,30,61,.15)}
+.panel h2{font-size:22px;font-weight:700;letter-spacing:-.02em;margin:6px 0 2px}
 .panel .close{float:right}
-.kv{display:grid;grid-template-columns:130px 1fr;gap:6px 12px;margin:16px 0;font-size:13px}
-.kv dt{color:var(--muted)} .kv dd{margin:0}
-.box{border:1px solid var(--rule);border-radius:var(--radius-m);padding:14px;margin:14px 0}
-.box h3{font-size:14px;margin:0 0 8px}
-.quote{white-space:pre-wrap;background:var(--paper);border-radius:var(--radius-s);padding:10px 12px}
-.bar{height:8px;background:var(--rule);border-radius:4px;overflow:hidden;margin:6px 0}
-.bar b{display:block;height:100%;background:var(--green)}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:8px 14px;margin:18px 0;font-size:13px;background:var(--sheet);
+  border:1px solid var(--rule);border-radius:var(--radius-m);padding:14px 16px}
+.kv dt{color:var(--muted)} .kv dd{margin:0;font-weight:500}
+.box{background:var(--sheet);border:1px solid var(--rule);border-radius:var(--radius-m);padding:16px;margin:14px 0;box-shadow:var(--shadow)}
+.box h3{font-size:14px;font-weight:600;margin:0 0 10px}
+.quote{white-space:pre-wrap;background:var(--paper);border-radius:var(--radius-s);padding:12px 14px;color:var(--ink-2)}
+.bar{height:8px;background:var(--rule);border-radius:4px;overflow:hidden;margin:8px 0}
+.bar b{display:block;height:100%;background:var(--green);border-radius:4px}
 .docs{display:flex;flex-direction:column;gap:6px}
-.doc{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--paper);
-  border:1px solid var(--rule);border-radius:var(--radius-s);padding:9px 11px;cursor:pointer;font:inherit;color:inherit}
-.doc:hover{border-color:var(--ink);background:#fff}
+.doc{display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%;text-align:left;background:var(--paper);
+  border:1px solid var(--rule);border-radius:var(--radius-s);padding:9px 12px;cursor:pointer;font:inherit;color:inherit;font-size:13px}
+.doc:hover{border-color:#C7D2E5;background:#fff}
 .doc .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
-.doc .ic{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.04em}
-.kind{font-size:11px;border:1px solid var(--rule);border-radius:999px;padding:2px 8px;color:var(--muted);white-space:nowrap}
-.kind.other{border-color:var(--amber,#b7791f);color:var(--amber,#b7791f)}
-select.kindsel{font-size:11px;padding:3px 6px;width:auto;min-width:104px;border-radius:999px;
-  border:1px solid var(--rule);background:#fff;color:var(--muted)}
-select.kindsel.other{border-color:#b7791f;color:#b7791f;font-weight:600}
+.doc .nm:hover{color:var(--brand)}
+.doc .ic{font-size:10px;font-weight:700;color:var(--brand);background:var(--brand-soft);border-radius:4px;padding:3px 6px;letter-spacing:.04em}
+.kind{font-size:11px;font-weight:600;border-radius:999px;padding:2px 9px;background:var(--rule-2);color:var(--ink-2);white-space:nowrap}
+.kind.other{background:var(--amber-soft);color:var(--amber)}
+select.kindsel{font-size:12px;padding:4px 28px 4px 10px;width:auto;min-width:112px;border-radius:999px;
+  border:1px solid #D1D5DB;background-color:#fff;color:var(--ink-2);background-position:right 8px center;box-shadow:none}
+select.kindsel.other{border-color:#F3C98B;color:var(--amber);font-weight:600}
 /* A suggestion is shown in the box but is NOT saved. Dashed blue says "proposed". */
-select.kindsel.suggested{border-style:dashed;border-color:#2b6cb0;color:#2b6cb0;font-weight:600}
-button.acc{font-size:11px;padding:3px 10px;border-radius:999px;border:1px solid #2b6cb0;
-  background:#fff;color:#2b6cb0;font-weight:600;cursor:pointer;white-space:nowrap}
-button.acc:hover{background:#2b6cb0;color:#fff}
-.sugg{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.4;max-width:420px}
-.sugg b{color:#2b6cb0;font-weight:600}
-.conf{font-size:10px;border:1px solid var(--rule);border-radius:999px;padding:1px 6px;
-  margin-left:5px;color:var(--muted);text-transform:lowercase}
-.conf.high{border-color:var(--green);color:var(--green)}
-.conf.low{border-color:#b7791f;color:#b7791f}
+select.kindsel.suggested{border-style:dashed;border-color:var(--brand);color:var(--brand);font-weight:600}
+button.acc{font-size:12px;padding:4px 12px;border-radius:999px;border:1px solid var(--brand);
+  background:#fff;color:var(--brand);font-weight:600;cursor:pointer;white-space:nowrap}
+button.acc:hover{background:var(--brand);color:#fff}
+.sugg{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.45;max-width:440px}
+.sugg b{color:var(--brand);font-weight:600}
+.conf{font-size:10px;font-weight:600;border-radius:999px;padding:1px 7px;margin-left:5px;background:var(--rule-2);color:var(--muted);text-transform:lowercase}
+.conf.high{background:var(--green-soft);color:var(--green)}
+.conf.low{background:var(--amber-soft);color:var(--amber)}
 .doc .kindsel{flex:0 0 auto}
-.linkwarn{background:#fff8ec;border:1px solid #e6c98a;border-radius:var(--radius-m);
-  padding:12px 14px;margin-bottom:12px;font-size:13px}
+.linkwarn{background:var(--amber-soft);border:1px solid #F3D9AE;border-radius:var(--radius-m);
+  padding:14px 16px;margin-bottom:14px;font-size:13px;color:#7A3E06}
 .linkwarn b{display:block;margin-bottom:4px}
 .linkrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
 .linkrow input,.linkrow select{width:auto;min-width:220px}
-.pill{font-size:11px;border-radius:999px;padding:2px 9px;border:1px solid var(--rule);color:var(--muted);white-space:nowrap}
-.pill.no{border-color:#b7791f;color:#b7791f;font-weight:600}
-.pill.yes{border-color:var(--green);color:var(--green)}
-input.pwd{font-size:11px;padding:3px 8px;width:auto;max-width:130px;border-radius:999px;
-  border:1px dashed var(--rule);background:#fff;color:var(--muted)}
-input.pwd.set{border-style:solid;border-color:var(--green);color:var(--ink)}
-#viewer{position:fixed;inset:0;background:rgba(27,42,74,.55);z-index:40;display:flex;flex-direction:column}
-#viewer .vbar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--ink);color:#fff}
+.pill{font-size:11px;font-weight:600;border-radius:999px;padding:2px 9px;background:var(--rule-2);color:var(--ink-2);
+  white-space:nowrap;display:inline-block;margin:1px 3px 1px 0}
+.pill.no{background:var(--amber-soft);color:var(--amber)}
+.pill.yes{background:var(--green-soft);color:var(--green)}
+input.pwd{font-size:12px;padding:4px 10px;width:auto;max-width:140px;border-radius:999px;
+  border:1px dashed #D1D5DB;background:#fff;color:var(--muted);box-shadow:none}
+input.pwd.set{border-style:solid;border-color:#9AD8B0;color:var(--ink)}
+#viewer{position:fixed;inset:0;background:rgba(15,30,61,.6);z-index:40;display:flex;flex-direction:column}
+#viewer .vbar{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--navy);color:#fff}
 #viewer .vbar .vt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
-#viewer .vbar a,#viewer .vbar button{font-size:13px}
 #vBody{flex:1;background:#fff;display:flex;align-items:center;justify-content:center;overflow:auto}
 #vBody iframe{width:100%;height:100%;border:0}
 #vBody img{max-width:100%;max-height:100%;object-fit:contain}
 .vnone{padding:40px;text-align:center;color:var(--muted)}
 
 /* ---------- tables ---------- */
-table{width:100%;border-collapse:collapse;background:var(--sheet);border:1px solid var(--rule);border-radius:var(--radius-m);overflow:hidden}
-.scroll{overflow-x:auto}
-th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
-th{font-weight:600;color:var(--muted);font-size:13px;background:#FBFBFD}
-td.num{text-align:right}
-.pill{font-size:12px;padding:1px 7px;border-radius:10px;background:var(--paper);border:1px solid var(--rule);white-space:nowrap;display:inline-block;margin:1px 2px 1px 0}
+.scroll{overflow-x:auto;background:var(--sheet);border:1px solid var(--rule);border-radius:var(--radius-l);box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;background:var(--sheet)}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--rule-2);vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{font-weight:600;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em;background:#F9FAFB;border-bottom:1px solid var(--rule);white-space:nowrap}
+tbody tr:hover td{background:#FAFBFD}
+td.num,th.num{text-align:right}
+#docTable td:nth-child(2){min-width:150px}
+#docTable td:nth-child(4){min-width:240px}
+#docTable td:nth-child(5),#docTable td:nth-child(8){white-space:nowrap}
 
-.form{max-width:560px;background:var(--sheet);border:1px solid var(--rule);border-radius:var(--radius-m);padding:20px}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0));transform:translateX(-50%);background:var(--ink);color:#fff;
-  padding:10px 16px;border-radius:var(--radius-s);z-index:40}
+.form{max-width:600px;background:var(--sheet);border:1px solid var(--rule);border-radius:var(--radius-l);padding:24px;box-shadow:var(--shadow)}
+.form label:first-child{margin-top:0}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0));transform:translateX(-50%);background:var(--navy);color:#fff;
+  padding:10px 18px;border-radius:var(--radius-m);z-index:50;font-weight:500;box-shadow:0 10px 30px rgba(15,30,61,.25)}
 
-@media (max-width:820px){
+@media (max-width:1000px){ .stats{grid-template-columns:repeat(2,1fr)} }
+@media (max-width:860px){
+  #login{grid-template-columns:1fr}
+  .login-art{display:none}
   #app{grid-template-columns:1fr;grid-template-rows:auto 1fr}
-  nav{flex-direction:row;flex-wrap:wrap;gap:4px;padding:10px}
-  .brand-sub,.me{display:none}
-  .brand{width:100%;padding-bottom:6px}
-  nav button{width:auto}
-  main{padding:16px}
-  .t{grid-template-columns:1fr;gap:6px}
+  nav{flex-direction:row;gap:4px;padding:10px 12px;overflow-x:auto;overflow-y:hidden}
+  .brandrow,.navlabel,.me{display:none}
+  nav button{width:auto;white-space:nowrap;flex:0 0 auto}
+  main{padding:18px 16px 40px}
+  .t{grid-template-columns:1fr;gap:8px;padding:14px 16px}
   .due{text-align:left}
   .ref{display:none}
+  .toolbar{margin-left:0}
+  .filters input[type=search]{width:100%;min-width:0}
 }
 @media (prefers-reduced-motion:no-preference){
-  .panel{animation:slide .18s ease-out}
-  @keyframes slide{from{transform:translateX(24px);opacity:.6}to{transform:none;opacity:1}}
+  .panel{animation:slide .2s ease-out}
+  @keyframes slide{from{transform:translateX(28px);opacity:.6}to{transform:none;opacity:1}}
 }
 </style>
 </head>
@@ -188,63 +247,84 @@ td.num{text-align:right}
 
 <!-- ============ LOGIN ============ -->
 <section id="login" class="hidden">
-  <div class="login-box">
-    <h1>Work Desk</h1>
-    <p>Garg Shekhar &amp; Company</p>
-    <form id="loginForm">
-      <label for="em">Email</label>
-      <input id="em" type="email" autocomplete="username" required>
-      <label for="pw">Password</label>
-      <input id="pw" type="password" autocomplete="current-password" required minlength="8">
-      <div class="row" style="margin-top:16px">
-        <button class="btn" type="submit" id="signinBtn">Sign in</button>
-        <button class="btn ghost" type="button" id="signupBtn">Create account</button>
-      </div>
-      <div id="loginMsg" class="msg"></div>
-    </form>
+  <div class="login-art">
+    <div class="logo"><span class="mark">GS</span>Garg Shekhar &amp; Company</div>
+    <div>
+      <h2>Every client request, in one place.</h2>
+      <p>Client mail arrives as tickets, documents go straight to FinCom, and nothing is closed without its ARN or UDIN.</p>
+      <ul>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>Mail turned into tickets automatically</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>Due dates and overdue work at a glance</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>Each manager sees only their own clients</li>
+      </ul>
+    </div>
+    <div class="foot">Chartered Accountants · Noida · Meerut</div>
+  </div>
+  <div class="login-side">
+    <div class="login-box">
+      <h1>Sign in to Work Desk</h1>
+      <p>Use your firm email and password.</p>
+      <form id="loginForm">
+        <label for="em">Email</label>
+        <input id="em" type="email" autocomplete="username" required>
+        <label for="pw">Password</label>
+        <input id="pw" type="password" autocomplete="current-password" required minlength="8">
+        <div style="display:grid;gap:10px;margin-top:22px">
+          <button class="btn" type="submit" id="signinBtn">Sign in</button>
+          <button class="btn ghost" type="button" id="signupBtn">Create account</button>
+        </div>
+        <div id="loginMsg" class="msg"></div>
+      </form>
+    </div>
   </div>
 </section>
 
 <!-- ============ APP ============ -->
 <div id="app" class="hidden">
   <nav>
-    <div class="brand">Work Desk</div>
-    <div class="brand-sub">Garg Shekhar &amp; Company</div>
-    <button data-view="queue" aria-current="true">Queue <span class="count" id="c-queue">0</span></button>
-    <button data-view="unassigned" id="nav-unassigned">Unassigned <span class="count" id="c-unassigned">0</span></button>
-    <button data-view="due">Due dates <span class="count" id="c-due">0</span></button>
-    <button data-view="clients">Clients</button>
-    <button data-view="documents">Documents</button>
-    <button data-view="archive">Filed returns</button>
-    <button data-view="scorecard" id="nav-scorecard">Scorecard</button>
-    <button data-view="call">Log a call</button>
-    <div class="me"><strong id="meName">—</strong><span id="meRole"></span><br>
-      <button class="linkbtn" id="signoutBtn">Sign out</button></div>
+    <div class="brandrow"><span class="mark">GS</span><div><div class="brand">Work Desk</div><div class="brand-sub">Garg Shekhar &amp; Company</div></div></div>
+    <div class="navlabel">Work</div>
+    <button data-view="queue" aria-current="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/></svg><span class="lbl">Queue</span><span class="count" id="c-queue">0</span></button>
+    <button data-view="unassigned" id="nav-unassigned"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg><span class="lbl">Unassigned</span><span class="count" id="c-unassigned">0</span></button>
+    <button data-view="due"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span class="lbl">Due dates</span><span class="count" id="c-due">0</span></button>
+    <button data-view="call"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg><span class="lbl">Log a call</span></button>
+    <div class="navlabel">Records</div>
+    <button data-view="clients"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><span class="lbl">Clients</span></button>
+    <button data-view="documents"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg><span class="lbl">Documents</span></button>
+    <button data-view="archive"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></svg><span class="lbl">Filed returns</span></button>
+    <button data-view="scorecard" id="nav-scorecard"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg><span class="lbl">Scorecard</span></button>
+    <div class="me"><span class="avatar" id="meAvatar">—</span><div class="who"><strong id="meName">—</strong><span id="meRole"></span><br><button class="linkbtn" id="signoutBtn">Sign out</button></div></div>
   </nav>
 
   <main>
     <!-- queue -->
     <section id="v-queue">
       <p class="today" id="todayLine">Loading your queue…</p>
-      <p class="sub" id="todaySub"></p>
+      <p class="sub" id="todaySub" style="margin-bottom:0"></p>
+      <div class="stats">
+        <div class="stat blue"><div class="k"><i></i>Open</div><div class="v" id="s-open">–</div></div>
+        <div class="stat red"><div class="k"><i></i>Overdue</div><div class="v" id="s-overdue">–</div></div>
+        <div class="stat amber"><div class="k"><i></i>Not yet opened</div><div class="v" id="s-unseen">–</div></div>
+        <div class="stat green"><div class="k"><i></i>Ready for review</div><div class="v" id="s-ready">–</div></div>
+      </div>
       <div class="filters">
         <input type="search" id="fSearch" placeholder="Search client or subject">
         <select id="fStage" aria-label="Stage"><option value="">All open stages</option></select>
         <select id="fType" aria-label="Work type"><option value="">All work types</option></select>
         <select id="fMgr" aria-label="Manager" class="hidden"><option value="">All managers</option></select>
-        <label class="row" style="margin:0;font-weight:400"><input type="checkbox" id="fClosed"> Show filed and closed</label>
+        <label class="row" style="margin:0;font-weight:400;gap:8px"><input type="checkbox" id="fClosed"> Show filed and closed</label>
       </div>
       <div class="list" id="ticketList"></div>
     </section>
 
     <section id="v-unassigned" class="hidden">
-      <p class="today">Messages from senders we couldn't match</p>
-      <p class="sub">Pick the client for each one. The ticket then goes to that client's manager automatically.</p>
+      <p class="today">Unassigned messages</p>
+      <p class="sub">Senders we couldn't match. Pick the client for each one and the ticket goes to that client's manager.</p>
       <div class="list" id="unassignedList"></div>
     </section>
 
     <section id="v-due" class="hidden">
-      <p class="today">Upcoming due dates</p>
+      <p class="today">Due dates</p>
       <p class="sub">Open compliance items, nearest first.</p>
       <div class="scroll"><table id="dueTable"></table></div>
     </section>
@@ -259,7 +339,7 @@ td.num{text-align:right}
 
     <section id="v-archive" class="hidden">
       <p class="today">Filed returns</p>
-      <p class="sub">Every filing with its acknowledgement. Stored once, never fetched again.</p>
+      <p class="sub">Every filing with its acknowledgement.</p>
       <div class="scroll"><table id="archiveTable"></table></div>
     </section>
 
@@ -271,10 +351,12 @@ td.num{text-align:right}
         <select id="gClient" aria-label="Client"><option value="">All clients</option></select>
         <select id="gKind" aria-label="Kind"><option value="">All kinds</option></select>
         <select id="gStatus" aria-label="Status"><option value="">All statuses</option></select>
-        <button class="btn" id="gPull" type="button">Pull documents</button>
-        <button class="btn" id="gSuggest" type="button">Suggest kinds</button>
-        <button class="btn" id="gAccept" type="button">Accept suggestions</button>
-        <button class="btn" id="gPost" type="button">Send to TDS Desk</button>
+        <div class="toolbar">
+          <button class="btn ghost" id="gPull" type="button">Pull documents</button>
+          <button class="btn ghost" id="gSuggest" type="button">Suggest kinds</button>
+          <button class="btn ghost" id="gAccept" type="button">Accept suggestions</button>
+          <button class="btn" id="gPost" type="button">Send to FinCom</button>
+        </div>
       </div>
       <p class="sub" id="gPullMsg" style="margin-top:-4px"></p>
       <div class="scroll"><table id="docTable"></table></div>
@@ -294,12 +376,12 @@ td.num{text-align:right}
         <select id="callClient" required></select>
         <label for="callWhat">What they want</label>
         <textarea id="callWhat" required placeholder="e.g. Wants August 3B filed by the 18th. Will send purchase bills tomorrow."></textarea>
-        <div class="row" style="align-items:flex-start">
+        <div class="row" style="align-items:flex-start;gap:14px">
           <div style="flex:1;min-width:160px"><label for="callType">Work type</label><select id="callType"></select></div>
           <div style="flex:1;min-width:160px"><label for="callDue">Due date</label><input type="date" id="callDue"></div>
         </div>
-        <label class="row" style="font-weight:400"><input type="checkbox" id="callUrgent"> Urgent</label>
-        <div class="row" style="margin-top:14px"><button class="btn" type="submit">Create ticket</button></div>
+        <label class="row" style="font-weight:400;gap:8px"><input type="checkbox" id="callUrgent"> Urgent</label>
+        <div class="row" style="margin-top:18px"><button class="btn" type="submit">Create ticket</button></div>
         <div id="callMsg" class="msg"></div>
       </form>
     </section>
@@ -335,7 +417,7 @@ const TYPES = {gst:'GST',itr:'ITR',tds:'TDS',roc:'ROC',audit:'Audit',certificate
 const EVIDENCE = ['ARN','ACK','UDIN','SRN','CIN','Other'];
 
 const DOC_KINDS = {sales:'Sales',purchase:'Purchase',bank:'Bank',expense:'Expense',gstr2b:'GSTR-2B',itr:'ITR',notice:'Notice',other:'Unclassified'};
-const DOC_STATUS = {new:'Not posted',pushed:'In TDS Desk',filed:'Filed',duplicate:'Duplicate',rejected:'Rejected'};
+const DOC_STATUS = {new:'Not posted',pushed:'In FinCom',filed:'Filed',duplicate:'Duplicate',rejected:'Rejected'};
 let ME = null, TICKETS = [], CLIENTS = [], STAFF = [], DOCS = [];
 
 /* ---------- helpers ---------- */
@@ -361,6 +443,7 @@ async function boot(){
   }
   ME = staff;
   $('#meName').textContent = ME.name;
+  $('#meAvatar').textContent = (ME.name||'?').split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
   $('#meRole').textContent = ME.role === 'partner' ? 'Partner' : ME.role === 'manager' ? 'Manager' : 'Staff';
   $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
   if(!isPartner()){ $('#nav-scorecard').classList.add('hidden'); }
@@ -437,7 +520,7 @@ function flagsHTML(t){
 function ticketRow(t){
   const dl=daysLeft(t.due_date);
   const dueTxt = !t.due_date ? '<span style="color:var(--muted)">No due date</span>'
-      : dl<0 ? `Due ${fmtDate(t.due_date)}<br>${-dl} days late` : dl===0 ? 'Due today' : `Due ${fmtDate(t.due_date)}<br>in ${dl} days`;
+      : dl<0 ? `Due ${fmtDate(t.due_date)}<br>${-dl} day${dl===-1?"":"s"} late` : dl===0 ? 'Due today' : `Due ${fmtDate(t.due_date)}<br>in ${dl} day${dl===1?'':'s'}`;
   return `<div class="t ${t.priority==='urgent'&&open(t)?'urgent':''}" data-id="${t.id}" tabindex="0" role="button">
     <div class="ref">#${t.ref_no}</div>
     <div style="min-width:0">
@@ -464,7 +547,8 @@ function renderQueue(){
   const od=o.filter(t=>t.overdue).length, un=o.filter(t=>t.unseen_alert).length, dr=o.filter(t=>t.draft_status==='draft').length, rd=o.filter(t=>t.stage==='ready').length;
   const who = isPartner() ? 'across the firm' : 'for you';
   $('#todayLine').innerHTML = `${o.length} open ${who}. <span class="n-red">${od} overdue</span>, <span class="n-amber">${un} not yet opened</span>.`;
-  $('#todaySub').textContent = `${dr} replies drafted and waiting to be sent. ${rd} ready for review.`;
+  $('#s-open').textContent=o.length; $('#s-overdue').textContent=od; $('#s-unseen').textContent=un; $('#s-ready').textContent=rd;
+  $('#todaySub').textContent = `${dr} repl${dr===1?'y':'ies'} drafted and waiting to be sent. ${rd} ready for review.`;
 }
 ['#fSearch','#fStage','#fType','#fMgr','#fClosed'].forEach(s=>$(s).addEventListener('input',renderQueue));
 document.addEventListener('click', e=>{ const r=e.target.closest('.t'); if(r) openTicket(r.dataset.id); });
@@ -515,10 +599,10 @@ async function openTicket(id){
 
     ${docs.length ? `<div class="box"><h3>Documents received (${docs.length})</h3>
       <div class="docs">${docs.map(docRowHTML).join('')}</div>
-      ${docs.some(d=>!d.doc_kind||d.doc_kind==='other') ? '<div style="color:var(--muted);font-size:12px;margin-top:8px">Some files are still unclassified. Open them and set the kind before they go to TDS Desk.</div>':''}
+      ${docs.some(d=>!d.doc_kind||d.doc_kind==='other') ? '<div style="color:var(--muted);font-size:12px;margin-top:8px">Some files are still unclassified. Open them and set the kind before they go to FinCom.</div>':''}
       </div>`:''}
 
-    ${full.docs_total ? `<div class="box"><h3>Entries in TDS Desk</h3>
+    ${full.docs_total ? `<div class="box"><h3>Entries in FinCom</h3>
       <div>${full.docs_posted} of ${full.docs_total} posted. ${full.docs_pending} still pending.</div>
       <div class="bar"><b style="width:${pct}%"></b></div>
       <div style="color:var(--muted);font-size:12px">Last checked ${ago(full.last_synced_at)}</div></div>`:''}
@@ -610,14 +694,14 @@ async function loadTdsStatus(){
   ]);
   CLIENTTDS = st.data || [];
   TDSDIR    = dir.data || [];
-  if(st.error) toast('Could not read TDS Desk links: '+st.error.message);
+  if(st.error) toast('Could not read FinCom links: '+st.error.message);
 }
 
-/** Clients whose documents can never reach TDS Desk, because nothing is linked. */
+/** Clients whose documents can never reach FinCom, because nothing is linked. */
 function unlinkedHTML(){
   const bad = CLIENTTDS.filter(c=>!c.linked && c.documents_waiting > 0);
   if(!bad.length) return '';
-  return `<div class="linkwarn"><b>Not linked to TDS Desk</b>
+  return `<div class="linkwarn"><b>Not linked to FinCom</b>
     ${bad.map(c=>`${esc(c.client_name)} — ${c.documents_waiting} document${c.documents_waiting===1?'':'s'} waiting`).join('<br>')}
     <div style="color:var(--muted);margin-top:6px">Their documents stay in Work Desk until the client is linked. Link them on the Clients tab.</div></div>`;
 }
@@ -630,7 +714,7 @@ function tdsCellHTML(c){
   return `<span class="pill no">not linked</span>
     <div class="linkrow">
       <select data-link-for="${esc(c.client_id)}">
-        <option value="">Choose the TDS Desk client…</option>${opts}
+        <option value="">Choose the FinCom client…</option>${opts}
       </select>
       <button class="btn ghost" data-link-go="${esc(c.client_id)}" style="padding:5px 10px">Link</button>
     </div>`;
@@ -641,14 +725,14 @@ function wireTdsLinks(root){
     btn.onclick = async ()=>{
       const cid = btn.dataset.linkGo;
       const sel = root.querySelector(`[data-link-for="${cid}"]`);
-      if(!sel || !sel.value){ toast('Choose the TDS Desk client first'); return; }
+      if(!sel || !sel.value){ toast('Choose the FinCom client first'); return; }
       const [firm, tds] = sel.value.split('|');
       btn.disabled = true;
       const { error } = await sb.rpc('set_tds_client',
         { p_client_id: cid, p_tds_firm_id: firm, p_tds_client_id: tds });
       btn.disabled = false;
       if(error){ toast(error.message); return; }
-      toast('Linked to TDS Desk');
+      toast('Linked to FinCom');
       await loadTdsStatus(); renderClients();
     };
   });
@@ -659,9 +743,9 @@ function renderClients(){
   const list=CLIENTS.filter(c=>!q || [c.name,c.pan,c.gstin].some(v=>(v||'').toLowerCase().includes(q)));
   const unlinked = CLIENTTDS.filter(c=>!c.linked).length;
   $('#clientsSub').innerHTML = `${CLIENTS.length} clients you can see.`
-    + (unlinked ? ` <span class="pill no">${unlinked} not linked to TDS Desk</span>` : '');
+    + (unlinked ? ` <span class="pill no">${unlinked} not linked to FinCom</span>` : '');
   $('#clientWarn').innerHTML = unlinkedHTML();
-  $('#clientTable').innerHTML = `<tr><th>Client</th><th>PAN / GSTIN</th><th>Manager</th><th>TDS Desk</th><th>Contacts</th><th>Services</th></tr>` +
+  $('#clientTable').innerHTML = `<tr><th>Client</th><th>PAN / GSTIN</th><th>Manager</th><th>FinCom</th><th>Contacts</th><th>Services</th></tr>` +
     (list.length ? list.map(c=>{ const m=STAFF.find(s=>s.id===c.manager_id), b=STAFF.find(s=>s.id===c.backup_manager_id);
       return `<tr><td><strong>${esc(c.name)}</strong>${c.partner_only?' <span class="pill" style="color:var(--red)">Partner only</span>':''}<br>
           <span style="color:var(--muted);font-size:12px">${esc(c.entity_type)}${c.tally_company_name?', Tally: '+esc(c.tally_company_name):''}</span></td>
@@ -730,7 +814,7 @@ function kindSelectHTML(d){
   const cls   = sugg ? ' suggested' : (unset ? ' other' : '');
   return `<select class="kindsel${cls}" data-kind-for="${esc(d.intake_id)}"
      title="${sugg ? 'Suggested, not yet saved \u2014 change it or press Accept.'
-                   : 'What kind of document is this? Unclassified documents are not sent to TDS Desk.'}">
+                   : 'What kind of document is this? Unclassified documents are not sent to FinCom.'}">
     ${Object.entries(DOC_KINDS).map(([k,v])=>
       `<option value="${k}" ${k===cur?'selected':''}>${esc(v)}</option>`).join('')}
   </select>${sugg ? `<button class="acc" type="button" data-accept="${esc(d.intake_id)}"
@@ -807,7 +891,7 @@ async function wireKindSelects(root, after){
       sel.disabled = false;
       if(error){ toast('Could not save: '+error.message); return; }
       sel.classList.toggle('other', val==='other');
-      toast(val==='other' ? 'Left unclassified \u2014 it will not go to TDS Desk' : 'Set to '+DOC_KINDS[val]);
+      toast(val==='other' ? 'Left unclassified \u2014 it will not go to FinCom' : 'Set to '+DOC_KINDS[val]);
       if(after) after();
     };
   });
@@ -894,7 +978,7 @@ function renderDocs(){
       <td>${esc(DOC_STATUS[d.status]||d.status)}${
         d.postable==='ready' ? ' <span class="kind">ready</span>'
         : d.postable==='unclassified' ? ' <span class="kind other">needs kind</span>'
-        : d.postable==='no_tds_client' ? ' <span class="kind other">no TDS client</span>' : ''}</td>
+        : d.postable==='no_tds_client' ? ' <span class="kind other">no FinCom client</span>' : ''}</td>
       <td>${fmtDate(d.received_at)}</td>
       <td><button class="doc" style="padding:5px 10px;background:#fff" data-path="${esc(d.file_path)}" data-name="${esc(d.file_name)}">Open</button></td>
     </tr>`).join('')}</tbody>`;
@@ -912,12 +996,12 @@ async function sendToTdsDesk(){
     $('#gPullMsg').innerHTML = unlinkedHTML();
     msg.textContent = 'Nothing ready to send.'
       + (unclassified?` ${unclassified} still need a kind \u2014 set it in the Kind column.`:'')
-      + (unmapped?` ${unmapped} belong to a client with no TDS Desk record.`:'');
+      + (unmapped?` ${unmapped} belong to a client with no FinCom record.`:'');
     return;
   }
 
   btn.disabled = true;
-  msg.textContent = `Sending ${ready} document${ready===1?'':'s'} to TDS Desk\u2026`;
+  msg.textContent = `Sending ${ready} document${ready===1?'':'s'} to FinCom\u2026`;
   const { error } = await sb.rpc('run_poster', { p_mirror_only: false });
   if(error){ msg.textContent='Could not start: '+error.message; btn.disabled=false; return; }
 
@@ -927,7 +1011,7 @@ async function sendToTdsDesk(){
     const left = DOCS.filter(d=>d.postable==='ready').length;
     msg.textContent = left
       ? `${ready-left} sent, ${left} still waiting \u2014 press again in a moment.`
-      : `Done. ${ready} document${ready===1?'':'s'} sent to TDS Desk.`;
+      : `Done. ${ready} document${ready===1?'':'s'} sent to FinCom.`;
     btn.disabled = false;
   }, 8000);
 }
@@ -988,7 +1072,7 @@ async function acceptSuggestions(){
   }
   btn.disabled = false;
   await loadDocs();
-  msg.textContent = `${ok} saved${bad?`, ${bad} could not be saved`:''}. They are ready for TDS Desk.`;
+  msg.textContent = `${ok} saved${bad?`, ${bad} could not be saved`:''}. They are ready for FinCom.`;
 }
 $('#gAccept').onclick = acceptSuggestions;
 ['#gSearch','#gClient','#gKind','#gStatus'].forEach(s=>{
