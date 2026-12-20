@@ -229,6 +229,8 @@ td.num,th.num{text-align:right}
 .checks label{display:flex;gap:7px;align-items:center;margin:0;font-weight:400;color:var(--ink)}
 .hint{font-size:12px;color:var(--muted);margin-top:4px}
 .headrow{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.panel .t{grid-template-columns:1fr 130px;gap:10px;padding:12px 14px}
+.panel .t .ref,.panel .t > div:nth-child(3){display:none}
 .form{max-width:600px;background:var(--sheet);border:1px solid var(--rule);border-radius:var(--radius-l);padding:24px;box-shadow:var(--shadow)}
 .form label:first-child{margin-top:0}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0));transform:translateX(-50%);background:var(--navy);color:#fff;
@@ -328,6 +330,7 @@ td.num,th.num{text-align:right}
         <select id="fType" aria-label="Work type"><option value="">All work types</option></select>
         <select id="fMgr" aria-label="Manager" class="hidden"><option value="">All managers</option></select>
         <label class="row" style="margin:0;font-weight:400;gap:8px"><input type="checkbox" id="fClosed"> Show filed and closed</label>
+        <div class="toolbar"><button class="btn ghost" id="fExport" type="button">Download for Excel</button></div>
       </div>
       <div class="list" id="ticketList"></div>
     </section>
@@ -339,14 +342,15 @@ td.num,th.num{text-align:right}
     </section>
 
     <section id="v-due" class="hidden">
-      <p class="today">Due dates</p>
-      <p class="sub">Open compliance items, nearest first.</p>
+      <div class="headrow"><div><p class="today">Due dates</p>
+      <p class="sub">Open compliance items, nearest first. Mark each one done when it is filed.</p></div>
+      <button class="btn" id="uAdd" type="button">+ Add due date</button></div>
       <div class="scroll"><table id="dueTable"></table></div>
     </section>
 
     <section id="v-clients" class="hidden">
       <div class="headrow"><div><p class="today">Clients</p>
-      <p class="sub" id="clientsSub"></p></div><button class="btn" id="cAdd" type="button">+ Add client</button></div>
+      <p class="sub" id="clientsSub"></p></div><div class="row"><button class="btn ghost" id="cImport" type="button">Import from Excel</button><button class="btn" id="cAdd" type="button">+ Add client</button></div></div>
       <div id="clientWarn"></div>
       <div class="filters"><input type="search" id="cSearch" placeholder="Search name, PAN or GSTIN"></div>
       <div class="scroll"><table id="clientTable"></table></div>
@@ -468,7 +472,7 @@ async function boot(){
   $('#meAvatar').textContent = (ME.name||'?').split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
   $('#meRole').textContent = ME.role === 'partner' ? 'Partner' : ME.role === 'manager' ? 'Manager' : 'Staff';
   $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
-  if(!isPartner()){ ['#nav-scorecard','#nav-team','#cAdd'].forEach(x=>$(x).classList.add('hidden')); }
+  if(!isPartner()){ ['#nav-scorecard','#nav-team','#cAdd','#cImport','#uAdd'].forEach(x=>$(x).classList.add('hidden')); }
   else { $('#fMgr').classList.remove('hidden'); }
   await loadAll();
 }
@@ -639,6 +643,7 @@ async function openTicket(id){
       <textarea id="dReply" placeholder="Write the reply here">${esc(full.draft_reply)}</textarea>
       <div class="row" style="margin-top:10px">
         <button class="btn" id="dCopy">Copy reply</button>
+        <button class="btn ghost" id="dWa">Send on WhatsApp</button>
         <button class="btn ghost" id="dSent">Mark as sent</button>
         ${full.draft_status==='draft'?'<button class="btn warn" id="dReject">Reject draft</button>':''}
       </div>
@@ -663,6 +668,13 @@ async function openTicket(id){
   $('#dClose').focus();
 
   $('#dClose').onclick = closeDrawer;
+  $('#dWa').onclick = ()=>{
+    const text=$('#dReply').value.trim(); if(!text){ toast('Write the reply first'); return; }
+    const num = waNumber((c?.whatsapp_numbers||[])[0]);
+    // Opens WhatsApp with the text filled in. Nothing is sent until you press send there.
+    window.open('https://wa.me/'+(num||'')+'?text='+encodeURIComponent(text), '_blank', 'noopener');
+    toast(num ? 'Opened WhatsApp. Press Mark as sent after sending.' : 'No WhatsApp number for this client. Pick the chat in WhatsApp.');
+  };
   $('#dCopy').onclick = async ()=>{ try{ await navigator.clipboard.writeText($('#dReply').value); toast('Reply copied'); }catch{ $('#dReply').select(); toast('Select and copy the text'); } };
   $('#dSent').onclick = async ()=>{
     const text=$('#dReply').value.trim(); if(!text){ toast('Write the reply first'); return; }
@@ -698,12 +710,20 @@ async function loadDue(){
   const { data } = await sb.from('compliance_due').select('*').eq('status','open').order('due_date');
   const rows=data||[];
   $('#c-due').textContent = rows.filter(r=>daysLeft(r.due_date)<=7).length;
-  $('#dueTable').innerHTML = `<tr><th>Client</th><th>Return</th><th>Period</th><th>Due</th><th class="num">Days left</th></tr>` +
+  $('#dueTable').innerHTML = `<tr><th>Client</th><th>Return</th><th>Period</th><th>Due</th><th class="num">Days left</th><th></th></tr>` +
     (rows.length ? rows.map(r=>{ const c=CLIENTS.find(x=>x.id===r.client_id); const d=daysLeft(r.due_date);
       const col = d<0?'var(--red)':d<=7?'var(--amber)':'var(--ink)';
       return `<tr><td>${esc(c?.name||'')}</td><td>${esc(r.return_type)}</td><td>${esc(r.period)}</td><td>${fmtDate(r.due_date)}</td>
-        <td class="num" style="color:${col};font-weight:600">${d<0? -d+' late' : d}</td></tr>`; }).join('')
-     : '<tr><td colspan="5" class="empty">No open due dates.</td></tr>');
+        <td class="num" style="color:${col};font-weight:600">${d<0? -d+' late' : d===0?'today':d}</td>
+        <td style="white-space:nowrap;text-align:right"><button class="btn ghost" style="padding:5px 10px" data-due="${esc(r.id)}" data-st="done">Done</button>
+          <button class="linkbtn" style="font-size:12px;margin-left:8px" data-due="${esc(r.id)}" data-st="na">Not needed</button></td></tr>`; }).join('')
+     : '<tr><td colspan="6" class="empty">No open due dates.</td></tr>');
+  $('#dueTable').querySelectorAll('[data-due]').forEach(b=>b.onclick=async ()=>{
+    b.disabled=true;
+    const { error } = await sb.from('compliance_due').update({ status:b.dataset.st }).eq('id',b.dataset.due);
+    if(error){ b.disabled=false; toast(error.message); return; }
+    toast(b.dataset.st==='done'?'Marked done':'Marked not needed'); loadDue();
+  });
 }
 
 /* ---------- clients ---------- */
@@ -769,7 +789,7 @@ function renderClients(){
   $('#clientWarn').innerHTML = unlinkedHTML();
   $('#clientTable').innerHTML = `<tr><th>Client</th><th>PAN / GSTIN</th><th>Manager</th><th>FinCom</th><th>Contacts</th><th>Services</th></tr>` +
     (list.length ? list.map(c=>{ const m=STAFF.find(s=>s.id===c.manager_id), b=STAFF.find(s=>s.id===c.backup_manager_id);
-      return `<tr><td><strong>${esc(c.name)}</strong>${isPartner()?` <button class="linkbtn" data-edit-client="${esc(c.id)}" style="font-size:12px;margin-left:6px">Edit</button>`:''}${c.partner_only?' <span class="pill" style="color:var(--red)">Partner only</span>':''}<br>
+      return `<tr><td><button class="linkbtn" style="font-weight:600;color:var(--ink)" data-profile="${esc(c.id)}">${esc(c.name)}</button>${isPartner()?` <button class="linkbtn" data-edit-client="${esc(c.id)}" style="font-size:12px;margin-left:6px">Edit</button>`:''}${c.partner_only?' <span class="pill" style="color:var(--red)">Partner only</span>':''}<br>
           <span style="color:var(--muted);font-size:12px">${esc(c.entity_type)}${c.tally_company_name?', Tally: '+esc(c.tally_company_name):''}</span></td>
         <td>${esc(c.pan||'—')}<br><span style="color:var(--muted)">${esc(c.gstin||'')}</span></td>
         <td>${esc(m?.name||'—')}${b?'<br><span style="color:var(--muted);font-size:12px">Backup: '+esc(b.name)+'</span>':''}</td>
@@ -778,6 +798,7 @@ function renderClients(){
         <td>${(c.services||[]).map(s=>`<span class="pill">${esc(s)}</span>`).join('')}</td></tr>`; }).join('')
      : '<tr><td colspan="6" class="empty">No client matches that search.</td></tr>');
   wireTdsLinks($('#clientTable'));
+  $('#clientTable').querySelectorAll('[data-profile]').forEach(b=>b.onclick=()=>clientProfile(b.dataset.profile));
   $('#clientTable').querySelectorAll('[data-edit-client]').forEach(b=>b.onclick=()=>clientForm(CLIENTS.find(c=>c.id===b.dataset.editClient)));
 }
 $('#cSearch').addEventListener('input', renderClients);
@@ -1295,6 +1316,152 @@ function staffForm(p){
   };
 }
 $('#tAdd').onclick = ()=>staffForm(null);
+
+
+/* ---------- client profile ---------- */
+async function clientProfile(id){
+  const c = CLIENTS.find(x=>x.id===id); if(!c) return;
+  const [due, docs, arch] = await Promise.all([
+    sb.from('compliance_due').select('*').eq('client_id',id).eq('status','open').order('due_date'),
+    sb.from('v_ticket_docs').select('*').eq('client_id',id).order('created_at',{ascending:false}),
+    sb.from('archive').select('*').eq('client_id',id).order('filed_on',{ascending:false})
+  ]);
+  const tk = TICKETS.filter(t=>t.client_id===id);
+  const openT = tk.filter(open), mgr = STAFF.find(s=>s.id===c.manager_id);
+  const list = (rows, empty, fn) => rows.length ? rows.map(fn).join('') : `<div style="color:var(--muted);font-size:13px">${empty}</div>`;
+  $('#dPanel').innerHTML = `
+    <button class="btn ghost close" id="dClose">Close</button>
+    <div class="ref">${esc(ENTITY[c.entity_type]||c.entity_type||'')}${c.partner_only?' · Partners only':''}</div>
+    <h2 id="dTitle">${esc(c.name)}</h2>
+    <dl class="kv">
+      <dt>PAN / GSTIN</dt><dd>${esc(c.pan||'—')}${c.gstin?' · '+esc(c.gstin):''}</dd>
+      <dt>Manager</dt><dd>${esc(mgr?.name||'Not assigned')}</dd>
+      <dt>Emails</dt><dd>${(c.emails||[]).map(esc).join('<br>')||'—'}</dd>
+      <dt>WhatsApp</dt><dd>${(c.whatsapp_numbers||[]).map(n=>`<a href="https://wa.me/${waNumber(n)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(', ')||'—'}</dd>
+      <dt>Services</dt><dd>${(c.services||[]).map(s=>`<span class="pill">${esc(s.toUpperCase())}</span>`).join('')||'—'}</dd>
+    </dl>
+    <div class="box"><h3>Open work (${openT.length})</h3>${openT.length?`<div class="list" style="box-shadow:none">${openT.map(ticketRow).join('')}</div>`:'<div style="color:var(--muted);font-size:13px">Nothing open.</div>'}</div>
+    <div class="box"><h3>Due dates</h3>${list(due.data||[], 'No open due dates.', r=>{ const d=daysLeft(r.due_date);
+      return `<div class="row" style="justify-content:space-between;padding:4px 0;font-size:13px"><span>${esc(r.return_type)} ${esc(r.period||'')}</span>
+        <span style="color:${d<0?'var(--red)':d<=7?'var(--amber)':'var(--muted)'};font-weight:600">${fmtDate(r.due_date)}${d<0?' · '+(-d)+' late':''}</span></div>`; })}</div>
+    <div class="box"><h3>Documents (${(docs.data||[]).length})</h3><div class="docs">${list((docs.data||[]).slice(0,15), 'No documents yet.', docRowHTML)}</div></div>
+    <div class="box"><h3>Filed returns</h3>${list(arch.data||[], 'Nothing filed yet.', r=>`<div class="row" style="justify-content:space-between;padding:4px 0;font-size:13px"><span>${esc(r.return_type)} ${esc(r.period||'')}</span><span style="color:var(--muted)">${fmtDate(r.filed_on)} · ${esc(r.ack_type||'')} ${esc(r.ack_no||'')}</span></div>`)}</div>
+    ${isPartner()?'<div class="row"><button class="btn ghost" id="pEdit">Edit client</button></div>':''}`;
+  $('#drawer').classList.remove('hidden'); $('#dClose').onclick = closeDrawer; $('#dClose').focus();
+  wireDocButtons($('#dPanel')); wireKindSelects($('#dPanel'), ()=>clientProfile(id));
+  const pe=$('#pEdit'); if(pe) pe.onclick=()=>clientForm(c);
+}
+
+/** Indian 10-digit mobiles get the 91 country code; anything else is passed through as digits. */
+function waNumber(n){ const d=String(n||'').replace(/\D/g,''); return d.length===10 ? '91'+d : d.replace(/^0+/,''); }
+
+/* ---------- add a due date (partners) ---------- */
+function dueForm(){
+  $('#dPanel').innerHTML = `
+    <button class="btn ghost close" id="dClose">Close</button>
+    <h2 id="dTitle">Add due date</h2>
+    <p class="sub">It shows on Due dates and in the count on the left until marked done.</p>
+    <div class="box">
+      <label for="uClient">Client</label><select id="uClient"><option value="">Choose a client</option>${CLIENTS.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select>
+      <div class="grid2">
+        <div><label for="uType">Work type</label><select id="uType">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>
+        <div><label for="uRet">Return or task</label><input type="text" id="uRet" placeholder="GSTR-3B, 26Q, AOC-4…"></div>
+        <div><label for="uPeriod">Period</label><input type="text" id="uPeriod" placeholder="Nov 2026, Q3 2026-27, FY 2025-26"></div>
+        <div><label for="uDate">Due date</label><input type="date" id="uDate"></div>
+      </div>
+      <div class="row" style="margin-top:18px"><button class="btn" id="uSave">Add due date</button></div>
+      <div id="uMsg" class="msg"></div>
+    </div>`;
+  $('#drawer').classList.remove('hidden'); $('#dClose').onclick = closeDrawer;
+  $('#uSave').onclick = async ()=>{
+    const row={ client_id:$('#uClient').value, work_type:$('#uType').value, return_type:$('#uRet').value.trim(),
+      period:$('#uPeriod').value.trim()||null, due_date:$('#uDate').value, status:'open' };
+    const m=$('#uMsg');
+    if(!row.client_id||!row.return_type||!row.due_date){ m.className='msg err'; m.textContent='Choose the client and fill in the return and due date.'; return; }
+    $('#uSave').disabled=true;
+    const { error } = await sb.from('compliance_due').insert(row);
+    $('#uSave').disabled=false;
+    if(error){ m.className='msg err'; m.textContent=error.message; return; }
+    toast('Due date added'); closeDrawer(); loadDue();
+  };
+}
+$('#uAdd').onclick = dueForm;
+
+/* ---------- queue export ---------- */
+function csvCell(v){ v=String(v??''); return /[",\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; }
+$('#fExport').onclick = ()=>{
+  const rows = TICKETS.filter(t=>t.stage!=='unassigned').filter(t=>$('#fClosed').checked || open(t));
+  const head = ['Ticket','Client','Work type','Period','Subject','Stage','Priority','Manager','Received','Due date','Overdue','Docs posted','Docs total'];
+  const body = rows.map(t=>[t.ref_no,t.client_name,TYPES[t.work_type]||t.work_type,t.period,t.subject,STAGE_LABEL[t.stage]||t.stage,
+    t.priority,t.manager_name,fmtDate(t.received_at),fmtDate(t.due_date),t.overdue?'Yes':'',t.docs_posted,t.docs_total].map(csvCell).join(','));
+  // The BOM makes Excel read the rupee sign and Hindi correctly.
+  const blob = new Blob(['\ufeff'+[head.join(','),...body].join('\r\n')], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'Work Desk queue '+new Date().toISOString().slice(0,10)+'.csv'; a.click(); URL.revokeObjectURL(a.href);
+};
+
+/* ---------- import clients from Excel (partners) ---------- */
+/** Paste rows copied from Excel: Name, PAN, GSTIN, Emails, WhatsApp, Manager, Type. */
+function parseImport(text, staff){
+  const lines = String(text||'').split(/\r?\n/).filter(l=>l.trim());
+  if(lines.length && /^\s*(client\s*)?name\b/i.test(lines[0])) lines.shift();
+  const byName = new Map(staff.map(s=>[s.name.trim().toLowerCase(), s.id]));
+  const etype = v => { const k=String(v||'').trim().toLowerCase().replace(/[^a-z]/g,'');
+    return ({company:'company',pvtltd:'company',privatelimited:'company',ltd:'company',llp:'llp',firm:'firm',partnership:'firm',partnershipfirm:'firm',
+      proprietor:'proprietor',proprietorship:'proprietor',individual:'individual',huf:'huf',trust:'trust'})[k] || (k?'other':'company'); };
+  return lines.map(l=>{
+    const f = l.split('\t').map(x=>x.trim());
+    const mgr = f[5] ? byName.get(f[5].toLowerCase()) : null;
+    return { row:{ name:f[0]||'', pan:(f[1]||'').toUpperCase()||null, gstin:(f[2]||'').toUpperCase()||null,
+      emails:splitList(f[3]).map(e=>e.toLowerCase()), whatsapp_numbers:String(f[4]||'').split(/[,;\/]+/).map(x=>x.replace(/[^\d+]/g,'')).filter(Boolean),
+      manager_id:mgr||null, entity_type:etype(f[6]), active:true },
+      warn: f[5] && !mgr ? `Manager "${f[5]}" not on the team; left blank.` : '' };
+  });
+}
+
+function importForm(){
+  $('#dPanel').innerHTML = `
+    <button class="btn ghost close" id="dClose">Close</button>
+    <h2 id="dTitle">Import clients from Excel</h2>
+    <p class="sub">In Excel, arrange the columns in this order, select the rows and copy them, then paste below.</p>
+    <div class="box">
+      <div class="scroll" style="box-shadow:none;margin-bottom:12px"><table><tr><th>Name</th><th>PAN</th><th>GSTIN</th><th>Emails</th><th>WhatsApp</th><th>Manager</th><th>Type</th></tr>
+        <tr><td>Mehra Textiles LLP</td><td>AAJFM5678K</td><td>09AAJFM5678K1Z2</td><td>a@x.com, b@x.com</td><td>9811000000</td><td>Priya Sharma</td><td>LLP</td></tr></table></div>
+      <textarea id="iText" style="min-height:160px;font-size:13px" placeholder="Paste the rows here"></textarea>
+      <div class="hint">Only Name is required. Several emails in one cell can be separated by commas. A header row is skipped.</div>
+      <div class="row" style="margin-top:14px"><button class="btn ghost" id="iCheck">Check rows</button><button class="btn hidden" id="iGo">Import</button></div>
+      <div id="iMsg" class="msg"></div>
+      <div id="iPreview" style="margin-top:12px"></div>
+    </div>`;
+  $('#drawer').classList.remove('hidden'); $('#dClose').onclick = closeDrawer; $('#iText').focus();
+  let good = [];
+  $('#iCheck').onclick = async ()=>{
+    const { data:all } = await sb.from('clients').select('id,name,emails,pan').eq('active',true);
+    const seen = [...(all||[])];
+    const parsed = parseImport($('#iText').value, STAFF);
+    good = [];
+    const out = parsed.map(p=>{
+      let err = checkClient(p.row, seen);
+      if(!err && p.row.pan && seen.some(o=>o.pan===p.row.pan)) err = 'A client with this PAN already exists.';
+      if(!err){ good.push(p.row); seen.push({name:p.row.name, emails:p.row.emails, pan:p.row.pan}); }
+      return `<tr><td>${esc(p.row.name||'—')}</td><td>${esc(p.row.emails.join(', ')||'—')}</td>
+        <td>${err?`<span class="pill no">${esc(err)}</span>`:`<span class="pill yes">OK</span> <span style="color:var(--muted);font-size:12px">${esc(p.warn)}</span>`}</td></tr>`;
+    });
+    $('#iPreview').innerHTML = parsed.length ? `<div class="scroll" style="box-shadow:none"><table><tr><th>Name</th><th>Emails</th><th>Check</th></tr>${out.join('')}</table></div>` : '';
+    const m=$('#iMsg'); m.className='msg '+(good.length?'ok':'err');
+    m.textContent = parsed.length ? `${good.length} of ${parsed.length} rows ready to import.${good.length<parsed.length?' Fix the others in Excel and paste them again later.':''}` : 'Nothing pasted.';
+    $('#iGo').classList.toggle('hidden', !good.length); $('#iGo').textContent = `Import ${good.length} client${good.length===1?'':'s'}`;
+  };
+  $('#iGo').onclick = async ()=>{
+    $('#iGo').disabled=true;
+    const { error } = await sb.from('clients').insert(good);
+    $('#iGo').disabled=false;
+    if(error){ $('#iMsg').className='msg err'; $('#iMsg').textContent=error.message; return; }
+    toast(good.length+' clients imported'); closeDrawer();
+    await loadAll(); await loadTdsStatus(); renderClients();
+  };
+}
+$('#cImport').onclick = importForm;
 
 /* ---------- navigation ---------- */
 document.querySelectorAll('nav button[data-view]').forEach(b=>b.addEventListener('click',()=>{
